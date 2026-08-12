@@ -13,7 +13,9 @@ namespace Pos.BranchService.Domain.Models
 
         public string Code { get; set; } = null!;
 
-        public string Name { get; set; } = null!;
+        public string? NameAr { get; set; }
+
+        public string NameEn { get; set; } = null!;
 
         public string? Address { get; set; }
 
@@ -32,8 +34,6 @@ namespace Pos.BranchService.Domain.Models
         public DateTime CreatedAt { get; set; }
 
         public DateTime? UpdatedAt { get; set; }
-
-        public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
         public bool IsActive => Status == BranchStatuses.Active;
 
