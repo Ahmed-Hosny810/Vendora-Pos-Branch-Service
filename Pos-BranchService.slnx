@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Pos.BranchService.Application/Pos.BranchService.Application.csproj" />
+    <Project Path="Pos.BranchService.Domain/Pos.BranchService.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Pos.BranchService.Infrastructure.Persistence/Pos.BranchService.Infrastructure.Persistence.csproj" />
+    <Project Path="Pos.BranchService.Infrastructure.Shared/Pos.BranchService.Infrastructure.Shared.csproj" />
+  </Folder>
+  <Folder Name="/WebApi/">
+    <Project Path="Pos.BranchService.WebApi/Pos.BranchService.WebApi.csproj" />
+  </Folder>
+</Solution>
