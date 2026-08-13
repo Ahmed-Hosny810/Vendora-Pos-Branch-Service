@@ -23,6 +23,8 @@ namespace Pos.BranchService.Infrastructure.Persistence.Context
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.HasDefaultSchema("branch");
+
             modelBuilder.ApplyConfiguration(new BranchConfiguration());
             modelBuilder.ApplyConfiguration(new BranchOperatingHourConfiguration());
             modelBuilder.ApplyConfiguration(new PosTerminalConfiguration());

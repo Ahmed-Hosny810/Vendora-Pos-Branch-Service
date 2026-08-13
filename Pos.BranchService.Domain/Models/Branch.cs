@@ -45,9 +45,6 @@ namespace Pos.BranchService.Domain.Models
 
         public void Deactivate()
         {
-            if (IsMain)
-                throw new InvalidOperationException("Main branch cannot be deactivated.");
-
             Status = BranchStatuses.Inactive;
             UpdatedAt = DateTime.UtcNow;
         }

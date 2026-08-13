@@ -12,7 +12,7 @@ using Pos.BranchService.Infrastructure.Persistence.Context;
 namespace Pos.BranchService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260812144110_InitialDb")]
+    [Migration("20260813103443_InitialDb")]
     partial class InitialDb
     {
         /// <inheritdoc />
@@ -20,6 +20,7 @@ namespace Pos.BranchService.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("branch")
                 .HasAnnotation("ProductVersion", "10.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 

@@ -1,5 +1,8 @@
+using Pos.BranchService.Application.Interfaces.Services;
 using Pos.BranchService.Infrastructure.Persistence;
+using Pos.BranchService.Infrastructure.Shared;
 using Pos.BranchService.WebApi.Extensions;
+using Pos.BranchService.WebApi.Services;
 using Serilog;
 namespace Pos.BranchService.WebApi
 {
@@ -27,6 +30,12 @@ namespace Pos.BranchService.WebApi
             //-------------------Services Registration-----------------------
 
             builder.Services.AddPersistenceServices(builder.Configuration);
+
+            builder.Services.AddSharedInfrastructureServices(builder.Configuration);
+
+            builder.Services.AddHttpContextAccessor();
+
+            builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
             builder.Services.AddControllers();
 
