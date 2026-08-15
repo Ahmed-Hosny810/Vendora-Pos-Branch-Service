@@ -28,6 +28,10 @@ namespace Pos.BranchService.Infrastructure.Persistence
 
             services.AddScoped<IBranchRepositoryAsync, BranchRepositoryAsync>();
 
+            services.AddScoped<IBranchOperatingHourRepositoryAsync, BranchOperatingHourRepositoryAsync>();
+
+            services.AddScoped<IPosTerminalRepositoryAsync, PosTerminalRepositoryAsync>();
+
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             return services;

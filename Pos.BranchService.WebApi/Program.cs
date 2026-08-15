@@ -2,6 +2,7 @@ using Pos.BranchService.Application.Interfaces.Services;
 using Pos.BranchService.Infrastructure.Persistence;
 using Pos.BranchService.Infrastructure.Shared;
 using Pos.BranchService.WebApi.Extensions;
+using Pos.BranchService.WebApi.Policies;
 using Pos.BranchService.WebApi.Services;
 using Serilog;
 namespace Pos.BranchService.WebApi
@@ -37,6 +38,13 @@ namespace Pos.BranchService.WebApi
 
             builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
+
+            // Authentication and Authorization
+
+            builder.Services.AddAuthenticationServices(builder.Configuration);
+
+            builder.Services.AddAppPolicies();
+
             builder.Services.AddControllers();
 
             // Swagger (via extension)
@@ -51,6 +59,8 @@ namespace Pos.BranchService.WebApi
             }
 
             app.UseHttpsRedirection();
+
+            app.UseAuthentication();
 
             app.UseAuthorization();
 
