@@ -50,24 +50,27 @@ namespace Pos.BranchService.Application.Features.BranchOperatingHours.Commands.U
             var tenantId = _currentUserService.TenantId;
 
             if (!tenantId.HasValue || tenantId.Value == Guid.Empty)
-                return Result.Failure("TenantId claim is missing.");
+                return Result.Failure("TenantId is missing.");
 
             var branch = await _branchRepository.GetBranchByIdAndTenantIdAsync(
-                tenantId.Value,
                 request.BranchId,
+                tenantId.Value,
                 cancellationToken);
 
             if (branch == null)
-                return Result.Failure($"Branch with Id {request.BranchId} not found.");
+                return Result.Failure(
+                    $"Branch with Id {request.BranchId} not found.");
 
             if (branch.Status != BranchStatuses.Active)
-                return Result.Failure("Cannot update operating hours for inactive branch.");
+                return Result.Failure(
+                    "Cannot update operating hours for inactive branch.");
 
-            var operatingHour = await _operatingHourRepository.GetByBranchIdAndDayAsync(
-                tenantId.Value,
-                request.BranchId,
-                request.DayOfWeek,
-                cancellationToken);
+            var operatingHour =
+                await _operatingHourRepository.GetByBranchIdAndDayAsync(
+                    tenantId.Value,
+                    request.BranchId,
+                    request.DayOfWeek,
+                    cancellationToken);
 
             if (operatingHour == null)
             {
@@ -76,17 +79,25 @@ namespace Pos.BranchService.Application.Features.BranchOperatingHours.Commands.U
                     Id = Guid.NewGuid(),
                     TenantId = tenantId.Value,
                     BranchId = request.BranchId,
-                    DayOfWeek = request.DayOfWeek
+                    DayOfWeek = request.DayOfWeek,
+                    IsClosed = request.IsClosed,
+                    OpenTime = request.IsClosed ? null : request.OpenTime,
+                    CloseTime = request.IsClosed ? null : request.CloseTime
                 };
 
                 await _operatingHourRepository.AddAsync(operatingHour);
             }
+            else
+            {
+                operatingHour.IsClosed = request.IsClosed;
+                operatingHour.OpenTime =
+                    request.IsClosed ? null : request.OpenTime;
 
-            operatingHour.IsClosed = request.IsClosed;
-            operatingHour.OpenTime = request.IsClosed ? null : request.OpenTime;
-            operatingHour.CloseTime = request.IsClosed ? null : request.CloseTime;
+                operatingHour.CloseTime =
+                    request.IsClosed ? null : request.CloseTime;
 
-            _operatingHourRepository.Update(operatingHour);
+                _operatingHourRepository.Update(operatingHour);
+            }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 

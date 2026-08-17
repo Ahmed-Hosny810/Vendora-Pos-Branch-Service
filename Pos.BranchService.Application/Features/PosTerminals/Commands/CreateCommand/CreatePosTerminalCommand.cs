@@ -50,8 +50,8 @@ namespace Pos.BranchService.Application.Features.PosTerminals.Commands.CreateCom
                 return Result<Guid>.Failure("TenantId  is missing.");
 
             var branch = await _branchRepository.GetBranchByIdAndTenantIdAsync(
-                tenantId.Value,
                 request.BranchId,
+                tenantId.Value,
                 cancellationToken);
 
             if (branch == null)

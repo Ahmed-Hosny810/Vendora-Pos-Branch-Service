@@ -7,6 +7,9 @@
     <Project Path="Pos.BranchService.Infrastructure.Persistence/Pos.BranchService.Infrastructure.Persistence.csproj" />
     <Project Path="Pos.BranchService.Infrastructure.Shared/Pos.BranchService.Infrastructure.Shared.csproj" />
   </Folder>
+  <Folder Name="/Test/">
+    <Project Path="Pos.BranchService.IntegrationTests/Pos.BranchService.IntegrationTests.csproj" Id="307a53ff-782f-4cff-a624-3eb4cbf70db4" />
+  </Folder>
   <Folder Name="/WebApi/">
     <Project Path="Pos.BranchService.WebApi/Pos.BranchService.WebApi.csproj" />
   </Folder>

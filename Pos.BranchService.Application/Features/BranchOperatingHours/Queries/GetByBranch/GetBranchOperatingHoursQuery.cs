@@ -43,8 +43,8 @@ namespace Pos.BranchService.Application.Features.BranchOperatingHours.Queries.Ge
                 return Result<IReadOnlyList<BranchOperatingHourDto>>.Failure("TenantId claim is missing.");
 
             var branch = await _branchRepository.GetBranchByIdAndTenantIdAsync(
-                tenantId.Value,
                 request.BranchId,
+                tenantId.Value,
                 cancellationToken);
 
             if (branch == null)

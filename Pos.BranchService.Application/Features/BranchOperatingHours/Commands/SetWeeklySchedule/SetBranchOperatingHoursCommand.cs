@@ -49,8 +49,8 @@ namespace Pos.BranchService.Application.Features.BranchOperatingHours.Commands.S
                 return Result.Failure("TenantId is missing.");
 
             var branch = await _branchRepository.GetBranchByIdAndTenantIdAsync(
-                tenantId.Value,
                 request.BranchId,
+                tenantId.Value,
                 cancellationToken);
 
             if (branch == null)
