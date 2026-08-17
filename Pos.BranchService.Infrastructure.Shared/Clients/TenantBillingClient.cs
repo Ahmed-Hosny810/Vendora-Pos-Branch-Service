@@ -17,18 +17,27 @@ namespace Pos.BranchService.Infrastructure.Shared.Clients
         private readonly HttpClient _httpClient;
         private readonly ICurrentUserService _currentUserService;
 
-        public TenantBillingClient(HttpClient httpClient,ICurrentUserService currentUserService)
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        public TenantBillingClient(
+            HttpClient httpClient,
+            ICurrentUserService currentUserService)
         {
             _httpClient = httpClient;
             _currentUserService = currentUserService;
         }
 
-        public async Task<IncreaseBranchUsageResult> IncreaseBranchUsageAsync(IncreaseBranchUsageRequest request, CancellationToken cancellationToken)
+        public async Task<Result<IncreaseBranchUsageResult>> IncreaseBranchUsageAsync(
+            IncreaseBranchUsageRequest request,
+            CancellationToken cancellationToken)
         {
             var accessToken = _currentUserService.AccessToken;
 
             if (string.IsNullOrWhiteSpace(accessToken))
-                throw new ApiException("Access token is missing.");
+                return Result<IncreaseBranchUsageResult>.Failure("Access token is missing.");
 
             using var httpRequest = new HttpRequestMessage(
                 HttpMethod.Post,
@@ -39,35 +48,63 @@ namespace Pos.BranchService.Infrastructure.Shared.Clients
 
             httpRequest.Content = JsonContent.Create(request);
 
-            var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
-            var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            try
+            {
+                var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
+                var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
 
-            if (!response.IsSuccessStatusCode)
-                throw new ApiException(
-                    $"Tenant Billing request failed. StatusCode: {(int)response.StatusCode}. Response: {responseBody}");
+                var apiResponse = DeserializeResponse<IncreaseBranchUsageResult>(responseBody);
 
-            var apiResponse = JsonSerializer.Deserialize<Response<IncreaseBranchUsageResult>>(
-                responseBody,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errors = ExtractErrors(
+                        apiResponse,
+                        $"Tenant Billing request failed. StatusCode: {(int)response.StatusCode}.");
 
-            if (apiResponse == null)
-                throw new ApiException("Tenant Billing returned an empty response.");
+                    return Result<IncreaseBranchUsageResult>.Failure(errors);
+                }
 
-            if (!apiResponse.Succeeded)
-                throw new ApiException("Tenant Billing rejected branch usage increase.");
+                if (apiResponse == null)
+                    return Result<IncreaseBranchUsageResult>.Failure("Tenant Billing returned an empty response.");
 
-            if (apiResponse.Data == null)
-                throw new ApiException("Tenant Billing returned empty usage result.");
+                if (!apiResponse.Succeeded)
+                {
+                    var errors = ExtractErrors(
+                        apiResponse,
+                        "Tenant Billing rejected branch usage increase.");
 
-            return apiResponse.Data;
+                    return Result<IncreaseBranchUsageResult>.Failure(errors);
+                }
+
+                if (apiResponse.Data == null)
+                    return Result<IncreaseBranchUsageResult>.Failure("Tenant Billing returned empty usage result.");
+
+                return Result<IncreaseBranchUsageResult>.Success(apiResponse.Data);
+            }
+            catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return Result<IncreaseBranchUsageResult>.Failure("Tenant Billing request timed out.");
+            }
+            catch (HttpRequestException ex)
+            {
+                return Result<IncreaseBranchUsageResult>.Failure(
+                    $"Tenant Billing service is unavailable: {ex.Message}");
+            }
+            catch (JsonException)
+            {
+                return Result<IncreaseBranchUsageResult>.Failure(
+                    "Tenant Billing returned an invalid response.");
+            }
         }
 
-        public async Task<DecreaseBranchUsageResult> DecreaseBranchUsageAsync(DecreaseBranchUsageRequest request, CancellationToken cancellationToken)
+        public async Task<Result<DecreaseBranchUsageResult>> DecreaseBranchUsageAsync(
+            DecreaseBranchUsageRequest request,
+            CancellationToken cancellationToken)
         {
             var accessToken = _currentUserService.AccessToken;
 
             if (string.IsNullOrWhiteSpace(accessToken))
-                throw new ApiException("Access token is missing.");
+                return Result<DecreaseBranchUsageResult>.Failure("Access token is missing.");
 
             using var httpRequest = new HttpRequestMessage(
                 HttpMethod.Post,
@@ -78,27 +115,76 @@ namespace Pos.BranchService.Infrastructure.Shared.Clients
 
             httpRequest.Content = JsonContent.Create(request);
 
-            var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
-            var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
+            try
+            {
+                var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
+                var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
 
-            if (!response.IsSuccessStatusCode)
-                throw new ApiException(
-                    $"Tenant Billing request failed. StatusCode: {(int)response.StatusCode}. Response: {responseBody}");
+                var apiResponse = DeserializeResponse<DecreaseBranchUsageResult>(responseBody);
 
-            var apiResponse = JsonSerializer.Deserialize<Response<DecreaseBranchUsageResult>>(
+                if (!response.IsSuccessStatusCode)
+                {
+                    var errors = ExtractErrors(
+                        apiResponse,
+                        $"Tenant Billing request failed. StatusCode: {(int)response.StatusCode}.");
+
+                    return Result<DecreaseBranchUsageResult>.Failure(errors);
+                }
+
+                if (apiResponse == null)
+                    return Result<DecreaseBranchUsageResult>.Failure("Tenant Billing returned an empty response.");
+
+                if (!apiResponse.Succeeded)
+                {
+                    var errors = ExtractErrors(
+                        apiResponse,
+                        "Tenant Billing rejected branch usage decrease.");
+
+                    return Result<DecreaseBranchUsageResult>.Failure(errors);
+                }
+
+                if (apiResponse.Data == null)
+                    return Result<DecreaseBranchUsageResult>.Failure("Tenant Billing returned empty usage result.");
+
+                return Result<DecreaseBranchUsageResult>.Success(apiResponse.Data);
+            }
+            catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return Result<DecreaseBranchUsageResult>.Failure("Tenant Billing request timed out.");
+            }
+            catch (HttpRequestException ex)
+            {
+                return Result<DecreaseBranchUsageResult>.Failure(
+                    $"Tenant Billing service is unavailable: {ex.Message}");
+            }
+            catch (JsonException)
+            {
+                return Result<DecreaseBranchUsageResult>.Failure(
+                    "Tenant Billing returned an invalid response.");
+            }
+        }
+
+        private static Response<T>? DeserializeResponse<T>(string responseBody)
+        {
+            if (string.IsNullOrWhiteSpace(responseBody))
+                return null;
+
+            return JsonSerializer.Deserialize<Response<T>>(
                 responseBody,
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                JsonOptions);
+        }
 
-            if (apiResponse == null)
-                throw new ApiException("Tenant Billing returned an empty response.");
+        private static string[] ExtractErrors<T>(
+            Response<T>? response,
+            string fallbackMessage)
+        {
+            if (response?.Errors != null && response.Errors.Any())
+                return response.Errors.ToArray();
 
-            if (!apiResponse.Succeeded)
-                throw new ApiException("Tenant Billing rejected branch usage decrease.");
+            if (!string.IsNullOrWhiteSpace(response?.Message))
+                return new[] { response.Message };
 
-            if (apiResponse.Data == null)
-                throw new ApiException("Tenant Billing returned empty usage result.");
-
-            return apiResponse.Data;
+            return new[] { fallbackMessage };
         }
     }
 }

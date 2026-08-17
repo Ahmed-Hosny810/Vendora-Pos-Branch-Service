@@ -42,8 +42,8 @@ namespace Pos.BranchService.Application.Features.Branches.Queries.GetByIdQuery
                 return Result<BranchDto>.Failure("TenantId claim is missing.");
 
             var branch = await _branchRepository.GetBranchByIdAndTenantIdAsync(
-                tenantId.Value,
                 request.BranchId,
+                tenantId.Value,
                 cancellationToken);
 
             if (branch == null)

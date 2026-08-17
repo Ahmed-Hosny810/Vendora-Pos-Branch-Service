@@ -69,12 +69,15 @@ namespace Pos.BranchService.Application.Features.Branches.Commands.CreateCommand
             var usageIncreased = false;
             try
             {
-                await _tenantBillingClient.IncreaseBranchUsageAsync(
-                    new IncreaseBranchUsageRequest
-                    {
-                        TenantId = tenantId.Value
-                    },
-                    cancellationToken);
+                var usageResult = await _tenantBillingClient.IncreaseBranchUsageAsync(
+                     new IncreaseBranchUsageRequest
+                     {
+                         TenantId = tenantId.Value
+                     },
+                     cancellationToken);
+
+                if (usageResult.IsFailure)
+                    return Result<Guid>.Failure(usageResult.Errors.ToArray());
 
                 usageIncreased = true;
 
@@ -110,12 +113,12 @@ namespace Pos.BranchService.Application.Features.Branches.Commands.CreateCommand
                 {
                     try
                     {
-                        await _tenantBillingClient.DecreaseBranchUsageAsync(
-                            new DecreaseBranchUsageRequest
-                            {
-                                TenantId = tenantId.Value
-                            },
-                            cancellationToken);
+                        var rollbackResult = await _tenantBillingClient.DecreaseBranchUsageAsync(
+                             new DecreaseBranchUsageRequest
+                             {
+                                 TenantId = tenantId.Value
+                             },
+                             cancellationToken);
                     }
                     catch (Exception rollbackException)
                     {

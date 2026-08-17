@@ -9,7 +9,7 @@ namespace Pos.BranchService.Application.Features.Branches.Commands.UpdateCommand
     {
         public UpdateBranchCommandValidator()
         {
-            RuleFor(x => x.Id)
+            RuleFor(x => x.BranchId)
                 .NotEmpty()
                 .WithMessage("Branch Id is required.");
 

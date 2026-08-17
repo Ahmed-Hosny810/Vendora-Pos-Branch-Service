@@ -1,7 +1,6 @@
 ﻿using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Pos.BranchService.Application.Features.Branches.Commands.ActivateCommand;
 using Pos.BranchService.Application.Features.Branches.Commands.CreateCommand;
@@ -30,17 +29,21 @@ namespace Pos.BranchService.WebApi.Controllers.V1
         }
 
         [HttpPost]
-        public async Task<ActionResult<Response<Guid>>> Create([FromBody] CreateBranchCommand command,
+        public async Task<ActionResult<Response<Guid>>> Create(
+            [FromBody] CreateBranchCommand command,
             CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(command, cancellationToken);
 
-            if (!result.IsSuccess)
-                return BadRequest(result);
+            if (result.IsFailure)
+            {
+                return BadRequest(new Response<Guid>(
+                    message: string.Join(", ", result.Errors)));
+            }
 
             return Ok(new Response<Guid>(
-                 result.Value,
-                 "Branch created successfully."));
+                data: result.Value!,
+                message: "Branch created successfully."));
         }
 
         [HttpGet]
@@ -51,16 +54,20 @@ namespace Pos.BranchService.WebApi.Controllers.V1
                 new GetAllBranchesQuery(),
                 cancellationToken);
 
-            if (!result.IsSuccess)
-                return BadRequest(result);
+            if (result.IsFailure)
+            {
+                return BadRequest(new Response<IReadOnlyList<BranchDto>>(
+                    message: string.Join(", ", result.Errors)));
+            }
 
             return Ok(new Response<IReadOnlyList<BranchDto>>(
-                result.Value,
-                "Branches retrieved successfully."));
+                data: result.Value!,
+                message: "Branches retrieved successfully."));
         }
 
         [HttpGet("{branchId:guid}")]
-        public async Task<ActionResult<Response<BranchDto>>> GetById(Guid branchId,
+        public async Task<ActionResult<Response<BranchDto>>> GetById(
+            Guid branchId,
             CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(
@@ -70,30 +77,41 @@ namespace Pos.BranchService.WebApi.Controllers.V1
                 },
                 cancellationToken);
 
-            if (!result.IsSuccess)
-                return NotFound(result);
+            if (result.IsFailure)
+            {
+                return NotFound(new Response<BranchDto>(
+                    message: string.Join(", ", result.Errors)));
+            }
 
             return Ok(new Response<BranchDto>(
-                result.Value,
-                "Branch retrieved successfully."));
+                data: result.Value!,
+                message: "Branch retrieved successfully."));
         }
 
-        [HttpPut]
-        public async Task<ActionResult<Response<Guid>>> Update([FromBody] UpdateBranchCommand command,
-            CancellationToken cancellationToken)
+        [HttpPut("{branchId:guid}")]
+        public async Task<ActionResult<Response<Guid>>> Update(
+             Guid branchId,
+             [FromBody] UpdateBranchCommand command,
+             CancellationToken cancellationToken)
         {
+            command.BranchId = branchId; 
+
             var result = await _mediator.Send(command, cancellationToken);
 
-            if (!result.IsSuccess)
-                return BadRequest(result);
+            if (result.IsFailure)
+            {
+                return BadRequest(new Response<Guid>(
+                    message: string.Join(", ", result.Errors)));
+            }
 
             return Ok(new Response<Guid>(
-                result.Value,
-                "Branch updated successfully."));
+                data: result.Value!,
+                message: "Branch updated successfully."));
         }
 
-        [HttpPost("activate")]
-        public async Task<ActionResult<Response<string>>> Activate(Guid branchId,
+        [HttpPost("{branchId:guid}/activate")]
+        public async Task<ActionResult<Response<string>>> Activate(
+            Guid branchId,
             CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(
@@ -103,15 +121,18 @@ namespace Pos.BranchService.WebApi.Controllers.V1
                 },
                 cancellationToken);
 
-            if (!result.IsSuccess)
-                return BadRequest(result);
+            if (result.IsFailure)
+            {
+                return BadRequest(new Response<string>(
+                    message: string.Join(", ", result.Errors)));
+            }
 
             return Ok(new Response<string>(
-                "Activated",
-                "Branch activated successfully."));
+                data: "Activated",
+                message: "Branch activated successfully."));
         }
 
-        [HttpPost("deactivate")]
+        [HttpPost("{branchId:guid}/deactivate")]
         public async Task<ActionResult<Response<string>>> Deactivate(
             Guid branchId,
             CancellationToken cancellationToken)
@@ -123,17 +144,20 @@ namespace Pos.BranchService.WebApi.Controllers.V1
                 },
                 cancellationToken);
 
-            if (!result.IsSuccess)
-                return BadRequest(result);
+            if (result.IsFailure)
+            {
+                return BadRequest(new Response<string>(
+                    message: string.Join(", ", result.Errors)));
+            }
 
             return Ok(new Response<string>(
-                "Deactivated",
-                "Branch deactivated successfully."));
+                data: "Deactivated",
+                message: "Branch deactivated successfully."));
         }
 
         [HttpPost("set-main")]
         public async Task<ActionResult<Response<Guid>>> SetMain(
-            Guid branchId,
+           [FromQuery] Guid branchId,
             CancellationToken cancellationToken)
         {
             var result = await _mediator.Send(
@@ -143,12 +167,15 @@ namespace Pos.BranchService.WebApi.Controllers.V1
                 },
                 cancellationToken);
 
-            if (!result.IsSuccess)
-                return BadRequest(result);
+            if (result.IsFailure)
+            {
+                return BadRequest(new Response<Guid>(
+                    message: string.Join(", ", result.Errors)));
+            }
 
             return Ok(new Response<Guid>(
-                result.Value,
-                "Main branch updated successfully."));
+                data: result.Value!,
+                message: "Main branch updated successfully."));
         }
     }
 }

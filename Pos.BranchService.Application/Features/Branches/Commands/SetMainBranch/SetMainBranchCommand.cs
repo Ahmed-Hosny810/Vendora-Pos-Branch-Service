@@ -38,8 +38,8 @@ namespace Pos.BranchService.Application.Features.Branches.Commands.SetMainBranch
                 return Result<Guid>.Failure("TenantId claim is missing.");
 
             var selectedBranch = await _branchRepository.GetBranchByIdAndTenantIdAsync(
-                tenantId.Value,
                 request.BranchId,
+                tenantId.Value,
                 cancellationToken);
 
             if (selectedBranch == null)

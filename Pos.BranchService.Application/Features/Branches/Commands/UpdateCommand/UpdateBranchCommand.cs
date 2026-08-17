@@ -13,7 +13,7 @@ namespace Pos.BranchService.Application.Features.Branches.Commands.UpdateCommand
 {
     public class UpdateBranchCommand :IRequest<Result<Guid>>
     {
-        public Guid Id { get; set; }
+        public Guid BranchId { get; set; }
         public string Code { get; set; } = null!;
 
         public string? NameAr { get; set; }
@@ -53,12 +53,12 @@ namespace Pos.BranchService.Application.Features.Branches.Commands.UpdateCommand
                 return Result<Guid>.Failure("TenantId claim is missing.");
 
             var branch = await _branchRepository.GetBranchByIdAndTenantIdAsync(
-                request.Id,
+                request.BranchId,
                 tenantId.Value,
                 cancellationToken);
 
             if (branch == null)
-                return Result<Guid>.Failure($"Branch with Id {request.Id} not found.");
+                return Result<Guid>.Failure($"Branch with Id {request.BranchId} not found.");
 
             var normalizedCode = request.Code.Trim().ToUpperInvariant();
 

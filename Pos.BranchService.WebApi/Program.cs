@@ -1,7 +1,9 @@
+using Pos.BranchService.Application;
 using Pos.BranchService.Application.Interfaces.Services;
 using Pos.BranchService.Infrastructure.Persistence;
 using Pos.BranchService.Infrastructure.Shared;
 using Pos.BranchService.WebApi.Extensions;
+using Pos.BranchService.WebApi.MiddleWares;
 using Pos.BranchService.WebApi.Policies;
 using Pos.BranchService.WebApi.Services;
 using Serilog;
@@ -34,6 +36,8 @@ namespace Pos.BranchService.WebApi
 
             builder.Services.AddSharedInfrastructureServices(builder.Configuration);
 
+            builder.Services.AddApplicationLayer();
+
             builder.Services.AddHttpContextAccessor();
 
             builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
@@ -51,6 +55,8 @@ namespace Pos.BranchService.WebApi
             builder.Services.AddSwaggerExtension();
 
             var app = builder.Build();
+
+            app.UseMiddleware<ErrorHandlerMiddleware>();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
